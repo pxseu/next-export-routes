@@ -1,0 +1,79 @@
+{
+	"name": "next-export-routes",
+	"version": "0.1.0",
+	"license": "MIT",
+	"description": "Ship your Next.js headers, redirects and rewrites with output: \"export\" as _headers and _redirects files.",
+	"type": "module",
+	"author": "pxseu",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/pxseu/next-export-routes.git",
+		"directory": "packages/next-export-routes"
+	},
+	"homepage": "https://github.com/pxseu/next-export-routes#readme",
+	"bugs": {
+		"url": "https://github.com/pxseu/next-export-routes/issues"
+	},
+	"funding": {
+		"type": "github",
+		"url": "https://github.com/sponsors/pxseu"
+	},
+	"sideEffects": false,
+	"exports": {
+		"./package.json": "./package.json",
+		".": {
+			"import": {
+				"types": "./dist/index.d.ts",
+				"default": "./dist/index.js"
+			},
+			"require": {
+				"types": "./dist/index.d.cts",
+				"default": "./dist/index.cjs"
+			}
+		}
+	},
+	"scripts": {
+		"build": "bun --bun tsdown",
+		"dev": "bun --bun tsdown --watch ./src",
+		"test": "bun test --coverage",
+		"typecheck": "tsc --noEmit && tsc -p tests/tsconfig.json --noEmit",
+		"t": "bun run test",
+		"tc": "bun run typecheck",
+		"prepack": "cp ../../README.md ../../LICENSE .",
+		"prepublishOnly": "bun run typecheck && bun run build && bun run test"
+	},
+	"engines": {
+		"node": ">=20.9.0"
+	},
+	"keywords": [
+		"next",
+		"nextjs",
+		"next-adapter",
+		"static-export",
+		"output-export",
+		"headers",
+		"redirects",
+		"rewrites",
+		"_headers",
+		"_redirects",
+		"railway",
+		"netlify",
+		"cloudflare-pages"
+	],
+	"devDependencies": {
+		"@types/bun": "^1.4.5",
+		"@types/node": "^20.19.0",
+		"next": "^16.4.6",
+		"tsdown": "^0.23.7",
+		"typescript": "^7.0.2"
+	},
+	"peerDependencies": {
+		"next": ">=16.2.0 <17"
+	},
+	"files": [
+		"package.json",
+		"README.md",
+		"LICENSE",
+		"dist"
+	]
+}

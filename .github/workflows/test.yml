@@ -1,0 +1,66 @@
+name: Tests
+
+on:
+    push:
+        branches:
+            - "**"
+            - "!v*"
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    test:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: latest
+
+            - run: bun install --frozen-lockfile
+            # try run will run the tests and build the package, and list the files that would be published
+            - run: bun publish --dry-run
+              working-directory: packages/next-export-routes
+              env:
+                  NPM_CONFIG_TOKEN: "stub"
+
+    example:
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                # the lockfile version, plus the oldest supported release
+                next: ["locked", "16.2.0"]
+        name: example (next ${{ matrix.next }})
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: latest
+
+            - run: bun install --frozen-lockfile
+            # next 16.2 doesn't recognise typescript 7 and tries to install it with npm
+            - if: matrix.next != 'locked'
+              run: bun add next@${{ matrix.next }} && bun add -d typescript@5
+              working-directory: examples/basic
+            - run: bun run build
+            # build a real Next.js app with the adapter and check what it wrote
+            - run: bun run example
+            - run: |
+                  set -euo pipefail
+                  cat out/_headers out/_redirects
+                  grep -qx "/\*" out/_headers
+                  grep -q "X-Frame-Options: DENY" out/_headers
+                  grep -qx "/_next/static/\*" out/_headers
+                  # public/_redirects is kept, generated rules come after it
+                  test "$(head -n 1 out/_redirects)" = "/manual /about 301"
+                  grep -qx "/old-about /about 308" out/_redirects
+                  grep -qx "/blog https://example.com 307" out/_redirects
+                  grep -qx "/blog/\* https://example.com/:splat 307" out/_redirects
+                  grep -qx "/search/:term /about?q=:term 307" out/_redirects
+                  grep -qx "/info /about 200" out/_redirects
+              working-directory: examples/basic

@@ -1,0 +1,25 @@
+{
+	"name": "next-export-routes-monorepo",
+	"private": true,
+	"license": "MIT",
+	"author": "pxseu",
+	"type": "module",
+	"workspaces": [
+		"packages/*",
+		"examples/*"
+	],
+	"scripts": {
+		"build": "bun run --filter next-export-routes build",
+		"dev": "bun run --filter next-export-routes dev",
+		"test": "bun run --filter next-export-routes test",
+		"typecheck": "bun run --filter next-export-routes typecheck",
+		"example": "bun run --filter @examples/basic build",
+		"format": "biome check --write .",
+		"t": "bun run test",
+		"tc": "bun run typecheck",
+		"lint": "biome check ."
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.9"
+	}
+}

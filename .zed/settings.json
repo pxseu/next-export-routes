@@ -1,0 +1,4 @@
+{
+	"formatter": { "language_server": { "name": "biome" } },
+	"format_on_save": "on"
+}
